@@ -1,0 +1,1375 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Priv — Match + Áudio</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%23ff2e7e'/%3E%3Cstop offset='55%25' stop-color='%23ff7a18'/%3E%3Cstop offset='100%25' stop-color='%23ffc837'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='2' y='2' width='60' height='60' rx='16' fill='%230d0a12' stroke='url(%23g)' stroke-width='3'/%3E%3Cpath d='M22 48V17h12.5c7.8 0 13.5 5 13.5 12.2 0 7.2-5.7 12.2-13.5 12.2H29V48h-7zm7-13.4h5.3c3.9 0 6.5-2.1 6.5-5.4 0-3.3-2.6-5.4-6.5-5.4H29v10.8z' fill='url(%23g)'/%3E%3Ccircle cx='34.8' cy='28.2' r='3.1' fill='%230d0a12'/%3E%3Cpath d='M33.4 30.2h2.8l1.2 4.6h-5.2l1.2-4.6z' fill='%230d0a12'/%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --bg: #07050a;
+      --surface: #120d1a;
+      --surface-2: #1b1426;
+      --border: rgba(255, 255, 255, 0.08);
+      --text: #f7f4fb;
+      --muted: #a89fb8;
+      --grad: linear-gradient(90deg, #ff2e7e 0%, #ff7a18 55%, #ffc837 100%);
+      --pink: #ff2e7e;
+      --gold: #ffc837;
+      --green: #16a34a;
+      --danger: #ef4444;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+    }
+    .app-shell {
+      width: 100%;
+      max-width: 440px;
+      min-height: 100vh;
+      background: #0b0811;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      border-left: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+    }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(11, 8, 17, 0.94);
+      backdrop-filter: blur(14px);
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+    }
+    .brand-left { display: flex; align-items: center; gap: 8px; }
+    .logo-text {
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.4px;
+      background: var(--grad);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .badge-mode {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: rgba(255, 46, 126, 0.16);
+      color: #ff69a5;
+      border: 1px solid rgba(255, 46, 126, 0.35);
+    }
+    .top-actions { display: flex; align-items: center; gap: 8px; }
+    .credits-pill {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--surface-2);
+      border: 1px solid rgba(255, 200, 55, 0.35);
+      color: var(--gold);
+      font-weight: 700;
+      font-size: 13px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .icon-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      position: relative;
+      font-size: 15px;
+    }
+    .dot-alert {
+      position: absolute;
+      top: 6px;
+      right: 7px;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--pink);
+    }
+    .content {
+      flex: 1;
+      padding: 14px 14px 88px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 4px;
+    }
+    .section-title {
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.7px;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .link-accent {
+      font-size: 12px;
+      font-weight: 700;
+      color: #ff5b8f;
+      background: none;
+      border: none;
+      cursor: pointer;
+    }
+    .stories-row {
+      display: flex;
+      gap: 12px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      scrollbar-width: none;
+    }
+    .stories-row::-webkit-scrollbar { display: none; }
+    .story-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      min-width: 64px;
+      cursor: pointer;
+    }
+    .story-ring {
+      width: 62px;
+      height: 62px;
+      border-radius: 50%;
+      padding: 2.5px;
+      background: var(--grad);
+      position: relative;
+    }
+    .story-ring img {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid #0b0811;
+    }
+    .live-badge {
+      position: absolute;
+      bottom: -2px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #e11d48;
+      color: #fff;
+      font-size: 9px;
+      font-weight: 800;
+      padding: 1px 6px;
+      border-radius: 4px;
+    }
+    .story-name { font-size: 11px; color: var(--text); }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .post-header { display: flex; align-items: center; justify-content: space-between; }
+    .author-wrap { display: flex; align-items: center; gap: 10px; }
+    .avatar {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 1.5px solid rgba(255, 46, 126, 0.5);
+    }
+    .author-name { font-weight: 700; font-size: 14px; display: flex; align-items: center; gap: 5px; }
+    .verified { color: #ff4d8d; font-size: 13px; }
+    .author-sub { font-size: 12px; color: var(--muted); }
+    .media-box {
+      position: relative;
+      border-radius: 14px;
+      overflow: hidden;
+      min-height: 250px;
+      background: #1a1325;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .media-box img {
+      width: 100%;
+      height: 270px;
+      object-fit: cover;
+      display: block;
+      transition: filter 0.25s ease;
+    }
+    .media-box.locked img { filter: blur(18px) brightness(0.55); transform: scale(1.06); }
+    .lock-overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 18px;
+      text-align: center;
+      background: rgba(10, 7, 16, 0.45);
+    }
+    .lock-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: rgba(255, 200, 55, 0.16);
+      border: 1px solid rgba(255, 200, 55, 0.45);
+      color: var(--gold);
+      display: grid;
+      place-items: center;
+      font-size: 20px;
+    }
+    .btn-grad {
+      width: 100%;
+      max-width: 310px;
+      border: none;
+      border-radius: 12px;
+      padding: 12px 16px;
+      font-weight: 800;
+      font-size: 14px;
+      color: #fff;
+      background: var(--grad);
+      cursor: pointer;
+    }
+    .btn-secondary {
+      width: 100%;
+      max-width: 310px;
+      border-radius: 12px;
+      padding: 11px 16px;
+      font-weight: 700;
+      font-size: 13px;
+      color: var(--text);
+      background: rgba(27, 20, 38, 0.92);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      cursor: pointer;
+    }
+    .post-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .footer-left { display: flex; gap: 14px; align-items: center; }
+    .action-inline {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .match-card {
+      position: relative;
+      border-radius: 20px;
+      overflow: hidden;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      min-height: 410px;
+    }
+    .match-card img { width: 100%; height: 410px; object-fit: cover; display: block; }
+    .match-gradient {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(10,7,16,0.12) 35%, rgba(10,7,16,0.94) 100%);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 14px;
+    }
+    .match-top { display: flex; justify-content: space-between; align-items: center; }
+    .vip-pill {
+      background: rgba(18, 13, 26, 0.85);
+      border: 1px solid rgba(255, 200, 55, 0.45);
+      color: var(--gold);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 999px;
+    }
+    .online-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #22c55e;
+      box-shadow: 0 0 10px #22c55e;
+    }
+    .chips { display: flex; gap: 6px; flex-wrap: wrap; margin: 8px 0; }
+    .chip {
+      font-size: 11px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.12);
+      color: #fff;
+    }
+    .swipe-controls {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 14px;
+      margin-top: 6px;
+    }
+    .round-btn {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: #fff;
+      font-size: 20px;
+      cursor: pointer;
+    }
+    .round-btn.big {
+      width: 64px;
+      height: 64px;
+      background: var(--grad);
+      border: none;
+      font-size: 24px;
+    }
+    .pills-row { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; }
+    .pill-tab {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--muted);
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .pill-tab.active {
+      background: var(--grad);
+      color: #fff;
+      border-color: transparent;
+    }
+    .player-card {
+      background: linear-gradient(160deg, #1d142c, #120d1a);
+      border: 1px solid rgba(255, 46, 126, 0.35);
+      border-radius: 18px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .player-top { display: flex; align-items: center; gap: 12px; }
+    .player-top img { width: 58px; height: 58px; border-radius: 14px; object-fit: cover; }
+    .play-btn {
+      margin-left: auto;
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      border: none;
+      background: var(--grad);
+      color: #fff;
+      font-size: 18px;
+      cursor: pointer;
+    }
+    .bars {
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      height: 36px;
+    }
+    .bar {
+      flex: 1;
+      border-radius: 3px;
+      background: rgba(255,255,255,0.2);
+      transition: height 0.2s ease, background 0.2s ease;
+    }
+    .bar.active { background: var(--grad); }
+    .chat-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px;
+      border-radius: 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      cursor: pointer;
+    }
+    .badge-count {
+      background: #ff5722;
+      color: #fff;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 999px;
+    }
+    .wallet-hero {
+      border-radius: 18px;
+      padding: 20px;
+      text-align: center;
+      background: linear-gradient(145deg, rgba(255,46,126,0.22), rgba(255,122,24,0.14));
+      border: 1px solid rgba(255, 200, 55, 0.45);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .balance-big { font-size: 32px; font-weight: 900; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .pack-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 8px;
+      color: var(--text);
+      cursor: pointer;
+      text-align: center;
+    }
+    .pack-btn.popular { border-color: var(--gold); }
+    .status-pill {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+    .status-pill.ok { background: rgba(22, 163, 74, 0.2); color: #4ade80; }
+    .status-pill.warn { background: rgba(245, 158, 11, 0.2); color: #fbbf24; }
+    .status-pill.bad { background: rgba(239, 68, 68, 0.2); color: #f87171; }
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      width: 100%;
+      max-width: 440px;
+      background: rgba(13, 10, 18, 0.96);
+      backdrop-filter: blur(14px);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      padding: 8px 4px 10px;
+      z-index: 35;
+    }
+    .nav-btn {
+      background: none;
+      border: none;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      font-size: 10px;
+      font-weight: 600;
+      cursor: pointer;
+      position: relative;
+    }
+    .nav-btn.active { color: #ff5b8f; }
+    .nav-center-icon {
+      width: 40px;
+      height: 30px;
+      border-radius: 14px;
+      background: var(--grad);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-size: 16px;
+      margin-bottom: 1px;
+    }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.75);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 60;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-sheet {
+      width: 100%;
+      max-width: 440px;
+      max-height: 88vh;
+      overflow-y: auto;
+      background: #140f1d;
+      border-top-left-radius: 22px;
+      border-top-right-radius: 22px;
+      border: 1px solid var(--border);
+      padding: 18px 16px 26px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    input, textarea, select {
+      width: 100%;
+      background: #0c0813;
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 13px;
+    }
+    .toast {
+      position: fixed;
+      top: 68px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #1f172d;
+      border: 1px solid rgba(255, 200, 55, 0.5);
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      z-index: 90;
+      display: none;
+      max-width: 90vw;
+      text-align: center;
+    }
+    .toast.show { display: block; }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand-left">
+        <span class="logo-text">Priv</span>
+        <span class="badge-mode">MATCH + ÁUDIO</span>
+      </div>
+      <div class="top-actions">
+        <button class="credits-pill" onclick="setTab('carteira')">★ <span id="topCredits">85</span></button>
+        <button class="icon-btn" onclick="openAuthOrAccount()" title="Conta">🔔<span class="dot-alert"></span></button>
+      </div>
+    </header>
+
+    <main id="appContent" class="content"></main>
+
+    <nav class="bottom-nav">
+      <button class="nav-btn active" data-tab="feed" onclick="setTab('feed')">🏠<span>Feed</span></button>
+      <button class="nav-btn" data-tab="match" onclick="setTab('match')">♡<span>Match</span></button>
+      <button class="nav-btn" data-tab="xaudio" onclick="setTab('xaudio')"><div class="nav-center-icon">🎧</div><span>Xáudio</span></button>
+      <button class="nav-btn" data-tab="mensagens" onclick="setTab('mensagens')">💬<span>Mensagens</span></button>
+      <button class="nav-btn" data-tab="carteira" onclick="setTab('carteira')">👤<span>Carteira</span></button>
+    </nav>
+  </div>
+
+  <div id="modalBackdrop" class="modal-backdrop" onclick="if(event.target===this) closeModal()">
+    <div id="modalSheet" class="modal-sheet"></div>
+  </div>
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const FEE_RATE = 0.15;
+    const STORAGE_KEY = 'priv_app_state_v1';
+
+    const DEFAULT_STATE = {
+      activeTab: 'feed',
+      xaudioFilter: 'Em Alta',
+      matchIndex: 0,
+      playingAudioId: null,
+      audioSeconds: 0,
+      pixKeyAdmin: 'financeiro.priv@pix.com.br',
+      currentUser: {
+        name: 'Rafael Mendes',
+        handle: '@rafael_m',
+        id: '#94821',
+        email: 'rafael@exemplo.com',
+        cpf: '000.000.000-00',
+        age: 28,
+        isAdmin: false,
+        credits: 85,
+        creatorBalance: 0
+      },
+      subscriptions: ['thiago'],
+      unlockedPosts: [],
+      unlockedAudios: [],
+      unlockedPPV: [],
+      creators: [
+        {
+          id: 'luana',
+          name: 'Luana Silva',
+          age: 26,
+          city: 'Rio de Janeiro',
+          dist: '2 km',
+          priceMonth: 29.9,
+          postCredits: 15,
+          online: true,
+          live: true,
+          tags: ['Contos em Áudio', 'VIP', 'Online'],
+          bio: 'Ensaio novo em Noronha e contos semanais no Xáudio. Dê match para liberar nosso chat privado 🔥',
+          postText: 'Ensaio exclusivo de verão em Fernando de Noronha ☀️🌴 Álbum completo com 18 fotos e 3 vídeos em 4K! Assine para destrancar tudo e conversar no privado.',
+          likes: 4218,
+          comments: 328,
+          avatar: 'https://images.unsplash.com/photo-1524504388940-b1c1722653e1?w=300&q=80',
+          media: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=800&q=80',
+          approved: true
+        },
+        {
+          id: 'mariana',
+          name: 'Mariana Reis',
+          age: 25,
+          city: 'São Paulo',
+          dist: '5 km',
+          priceMonth: 24.9,
+          postCredits: 12,
+          online: true,
+          live: true,
+          tags: ['ASMR', 'VIP', 'Online'],
+          bio: 'Sussurros, histórias noturnas e bastidores exclusivos.',
+          postText: 'Gravei um áudio novo com seu nome se quiser ouvir de fone esta noite.',
+          likes: 2890,
+          comments: 194,
+          avatar: 'https://images.unsplash.com/photo-1517841905240-472988babdf9?w=300&q=80',
+          media: 'https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?w=800&q=80',
+          approved: true
+        },
+        {
+          id: 'thiago',
+          name: 'Thiago Costa',
+          age: 29,
+          city: 'Rio de Janeiro',
+          dist: '3 km',
+          priceMonth: 19.9,
+          postCredits: 10,
+          online: false,
+          live: false,
+          tags: ['Fitness', 'VIP'],
+          bio: 'Bastidores de treino, viagens e chats diretos.',
+          postText: 'Valeu demais por assinar o perfil! Novo pacote de bastidores liberado.',
+          likes: 1740,
+          comments: 112,
+          avatar: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=300&q=80',
+          media: 'https://images.unsplash.com/photo-1517836357463-d25dfeac3438?w=800&q=80',
+          approved: true
+        },
+        {
+          id: 'camila',
+          name: 'Camila Costa',
+          age: 27,
+          city: 'Florianópolis',
+          dist: '8 km',
+          priceMonth: 34.9,
+          postCredits: 18,
+          online: true,
+          live: false,
+          tags: ['Romance', 'VIP'],
+          bio: 'Contos de viagem e álbuns exclusivos.',
+          postText: 'Novo ensaio ao entardecer disponível para assinantes.',
+          likes: 3110,
+          comments: 245,
+          avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=300&q=80',
+          media: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=800&q=80',
+          approved: true
+        }
+      ],
+      audios: [
+        { id: 'a1', title: 'Noite em Noronha', creator: 'Luana Silva', creatorId: 'luana', category: 'Romance', duration: '08:42', price: 10, plays: '12.4k plays', avatar: 'https://images.unsplash.com/photo-1524504388940-b1c1722653e1?w=300&q=80' },
+        { id: 'a2', title: 'Sussurros na Chuva (Binaural)', creator: 'Mariana Reis', creatorId: 'mariana', category: 'ASMR', duration: '10:15', price: 10, plays: '9.8k plays', avatar: 'https://images.unsplash.com/photo-1517841905240-472988babdf9?w=300&q=80' },
+        { id: 'a3', title: 'Elevador às 23h', creator: 'Camila Costa', creatorId: 'camila', category: 'Suspense', duration: '07:20', price: 12, plays: '6.1k plays', avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=300&q=80' }
+      ],
+      chats: [
+        { creatorId: 'luana', name: 'Luana Silva', time: '10:16', unread: 2, preview: 'Pacote Exclusivo (PPV)', ppvPrice: 15, avatar: 'https://images.unsplash.com/photo-1524504388940-b1c1722653e1?w=300&q=80', messages: [{ from: 'creator', text: 'Oi! Liberou um pacote extra só para você.' }] },
+        { creatorId: 'mariana', name: 'Mariana Reis', time: 'Ontem', unread: 0, preview: 'Gravei um áudio novo com seu nome se quis...', ppvPrice: 12, avatar: 'https://images.unsplash.com/photo-1517841905240-472988babdf9?w=300&q=80', messages: [{ from: 'creator', text: 'Gravei um áudio novo com seu nome se quiser ouvir.' }] },
+        { creatorId: 'thiago', name: 'Thiago Costa', time: '20/Dez', unread: 0, preview: 'Valeu demais por assinar o perfil!', ppvPrice: 10, avatar: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=300&q=80', messages: [{ from: 'creator', text: 'Valeu demais por assinar o perfil!' }] }
+      ],
+      history: [
+        { label: 'Recarga Pix Instantâneo', sub: 'Ontem, 18:30', amount: '+50 Créditos', valueText: 'R$ 50,00', positive: true }
+      ],
+      ledger: [],
+      topupRequests: [],
+      withdrawRequests: []
+    };
+
+    let state = loadState();
+    let audioTimer = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(DEFAULT_STATE);
+        return { ...structuredClone(DEFAULT_STATE), ...JSON.parse(raw) };
+      } catch {
+        return structuredClone(DEFAULT_STATE);
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.remove('show'), 2800);
+    }
+
+    function setTab(tab) {
+      state.activeTab = tab;
+      saveState();
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+      render();
+    }
+
+    function spendCredits(amount, creatorId, type, label) {
+      if (state.currentUser.credits < amount) {
+        showToast('Saldo insuficiente. Adicione créditos via Pix na Carteira.');
+        openTopupModal(amount - state.currentUser.credits);
+        return false;
+      }
+      state.currentUser.credits = Number((state.currentUser.credits - amount).toFixed(2));
+      const fee = Number((amount * FEE_RATE).toFixed(2));
+      const net = Number((amount - fee).toFixed(2));
+      state.currentUser.creatorBalance = Number((state.currentUser.creatorBalance + net).toFixed(2));
+
+      state.history.unshift({
+        label,
+        sub: 'Agora',
+        amount: `-${amount} Créditos`,
+        valueText: `R$ ${amount.toFixed(2).replace('.', ',')}`,
+        positive: false
+      });
+
+      state.ledger.unshift({
+        id: 'TX-' + Date.now().toString().slice(-5),
+        type,
+        creatorId,
+        gross: amount,
+        fee,
+        net,
+        at: new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })
+      });
+
+      saveState();
+      showToast(`${label} — Líquido criador: R$ ${net.toFixed(2).replace('.', ',')}`);
+      return true;
+    }
+
+    function subscribeCreator(creatorId) {
+      const c = state.creators.find(x => x.id === creatorId);
+      if (!c) return;
+      if (state.subscriptions.includes(creatorId)) {
+        showToast('Assinatura já ativa.');
+        return;
+      }
+      const cost = Math.ceil(c.priceMonth);
+      if (!spendCredits(cost, creatorId, 'SUBSCRIPTION', `Assinatura ${c.name}`)) return;
+      state.subscriptions.push(creatorId);
+      saveState();
+      render();
+    }
+
+    function unlockPost(creatorId) {
+      const c = state.creators.find(x => x.id === creatorId);
+      if (!c || state.unlockedPosts.includes(creatorId)) return;
+      if (!spendCredits(c.postCredits, creatorId, 'PPV_UNLOCK', `Post de ${c.name}`)) return;
+      state.unlockedPosts.push(creatorId);
+      saveState();
+      render();
+    }
+
+    function unlockAudio(audioId) {
+      const a = state.audios.find(x => x.id === audioId);
+      if (!a || state.unlockedAudios.includes(audioId)) return;
+      if (!spendCredits(a.price, a.creatorId, 'AUDIO_UNLOCK', `Xáudio: ${a.title}`)) return;
+      state.unlockedAudios.push(audioId);
+      saveState();
+      render();
+    }
+
+    function sendTip(creatorId, amount) {
+      const c = state.creators.find(x => x.id === creatorId);
+      if (!c) return;
+      if (!spendCredits(amount, creatorId, 'TIP', `Gorjeta para ${c.name}`)) return;
+      closeModal();
+      render();
+    }
+
+    function render() {
+      document.getElementById('topCredits').textContent = Math.floor(state.currentUser.credits);
+      const root = document.getElementById('appContent');
+      if (state.activeTab === 'feed') root.innerHTML = renderFeed();
+      else if (state.activeTab === 'match') root.innerHTML = renderMatch();
+      else if (state.activeTab === 'xaudio') root.innerHTML = renderXaudio();
+      else if (state.activeTab === 'mensagens') root.innerHTML = renderMensagens();
+      else if (state.activeTab === 'carteira') root.innerHTML = renderCarteira();
+      else if (state.activeTab === 'admin' && state.currentUser.isAdmin) root.innerHTML = renderAdmin();
+    }
+
+    function renderFeed() {
+      const stories = state.creators.map(c => `
+        <div class="story-item" onclick="openCreatorSheet('${c.id}')">
+          <div class="story-ring">
+            <img src="${c.avatar}" alt="${c.name}" />
+            ${c.live ? '<span class="live-badge">LIVE</span>' : ''}
+          </div>
+          <span class="story-name">${c.name.split(' ')[0]}</span>
+        </div>
+      `).join('');
+
+      const posts = state.creators.filter(c => c.approved).map(c => {
+        const unlocked = state.subscriptions.includes(c.id) || state.unlockedPosts.includes(c.id);
+        return `
+          <article class="card">
+            <div class="post-header">
+              <div class="author-wrap">
+                <img class="avatar" src="${c.avatar}" alt="${c.name}" />
+                <div>
+                  <div class="author-name">${c.name} <span class="verified">✔</span></div>
+                  <div class="author-sub">${c.city} • ${c.online ? 'Online' : 'Offline'}</div>
+                </div>
+              </div>
+              <button class="link-accent" onclick="openTipModal('${c.id}')">Gorjeta</button>
+            </div>
+            <div style="font-size:14px;line-height:1.45;">${c.postText}</div>
+            <div class="media-box ${unlocked ? '' : 'locked'}">
+              <img src="${c.media}" alt="Mídia de ${c.name}" />
+              ${unlocked ? '' : `
+                <div class="lock-overlay">
+                  <div class="lock-icon">🔒</div>
+                  <div style="font-weight:700;font-size:14px;">Conteúdo Exclusivo para Assinantes</div>
+                  <button class="btn-grad" onclick="subscribeCreator('${c.id}')">Assinar por R$ ${c.priceMonth.toFixed(2).replace('.', ',')}/mês</button>
+                  <button class="btn-secondary" onclick="unlockPost('${c.id}')">Desbloquear post com ${c.postCredits} Créditos</button>
+                </div>
+              `}
+            </div>
+            <div class="post-footer">
+              <div class="footer-left">
+                <button class="action-inline" onclick="cLike('${c.id}')">♡ ${c.likes}</button>
+                <button class="action-inline" onclick="openChat('${c.id}')">💬 ${c.comments}</button>
+              </div>
+              <button class="link-accent" onclick="openChat('${c.id}')">Conversar →</button>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      return `
+        <div class="section-head">
+          <span class="section-title">Criadores em Destaque</span>
+          <button class="link-accent" onclick="setTab('match')">Ver todos</button>
+        </div>
+        <div class="stories-row">${stories}</div>
+        ${posts}
+      `;
+    }
+
+    function cLike(id) {
+      const c = state.creators.find(x => x.id === id);
+      if (c) { c.likes++; saveState(); render(); }
+    }
+
+    function renderMatch() {
+      const list = state.creators;
+      const c = list[state.matchIndex % list.length];
+      const isSub = state.subscriptions.includes(c.id);
+      return `
+        <div class="section-head">
+          <div>
+            <div style="font-size:18px;font-weight:800;">Descobrir por Match</div>
+            <div class="author-sub">Deslize para conectar e conversar no privado</div>
+          </div>
+          <span class="badge-mode">Online agora</span>
+        </div>
+        <div class="match-card">
+          <img src="${c.media}" alt="${c.name}" />
+          <div class="match-gradient">
+            <div class="match-top">
+              <span class="vip-pill">🔒 ${isSub ? 'VIP Ativo' : `Conteúdo VIP • R$ ${c.priceMonth.toFixed(2).replace('.', ',')}/mês`}</span>
+              ${c.online ? '<span class="online-dot"></span>' : ''}
+            </div>
+            <div>
+              <div style="font-size:24px;font-weight:800;">${c.name}, ${c.age} <span class="verified">✔</span></div>
+              <div style="font-size:13px;color:#e5def5;">📍 ${c.city} • ${c.dist}</div>
+              <div class="chips">${c.tags.map(t => `<span class="chip">${t}</span>`).join('')}</div>
+              <div style="font-size:13px;line-height:1.4;color:#f3eefc;">${c.bio}</div>
+            </div>
+          </div>
+        </div>
+        <div class="swipe-controls">
+          <button class="round-btn" onclick="nextMatch()">✕</button>
+          <button class="round-btn" onclick="superMatch('${c.id}')">★</button>
+          <button class="round-btn big" onclick="doMatch('${c.id}')">♥</button>
+          <button class="round-btn" onclick="subscribeCreator('${c.id}')">🔒</button>
+        </div>
+        <div style="text-align:center;font-size:12px;color:var(--muted);">★ Super Match custa 5 créditos</div>
+      `;
+    }
+
+    function nextMatch() { state.matchIndex++; saveState(); render(); }
+    function superMatch(id) {
+      if (!spendCredits(5, id, 'SUPER_MATCH', 'Super Match')) return;
+      showToast('Super Match enviado! Chat liberado.');
+      openChat(id);
+    }
+    function doMatch(id) {
+      showToast('Deu Match! Abrindo chat privado.');
+      openChat(id);
+    }
+
+    function renderXaudio() {
+      const cats = ['Em Alta', 'Romance', 'ASMR', 'Suspense'];
+      const filtered = state.xaudioFilter === 'Em Alta'
+        ? state.audios
+        : state.audios.filter(a => a.category === state.xaudioFilter);
+      const current = filtered[0] || state.audios[0];
+      const unlocked = state.unlockedAudios.includes(current.id);
+      const bars = Array.from({ length: 28 }, (_, i) => {
+        const h = 25 + ((i * 19) % 72);
+        const active = state.playingAudioId === current.id && i < (state.audioSeconds % 28);
+        return `<div class="bar ${active ? 'active' : ''}" style="height:${h}%"></div>`;
+      }).join('');
+
+      return `
+        <div>
+          <div style="font-size:18px;font-weight:800;">Xáudio Imersivo</div>
+          <div class="author-sub">Contos narrados, ASMR e roleplay para ouvir de fone</div>
+        </div>
+        <div class="pills-row">
+          ${cats.map(cat => `<button class="pill-tab ${state.xaudioFilter === cat ? 'active' : ''}" onclick="setAudioFilter('${cat}')">${cat}</button>`).join('')}
+        </div>
+        <div class="player-card">
+          <div class="player-top">
+            <img src="${current.avatar}" alt="${current.creator}" />
+            <div>
+              <div style="font-size:10px;font-weight:800;color:var(--gold);">${current.category.toUpperCase()} • ${unlocked ? 'COMPLETO' : 'PRÉVIA 15S'}</div>
+              <div style="font-size:16px;font-weight:800;">${current.title}</div>
+              <div class="author-sub">${current.creator} • ${current.duration}</div>
+            </div>
+            <button class="play-btn" onclick="toggleAudio('${current.id}')">${state.playingAudioId === current.id ? '❚❚' : '▶'}</button>
+          </div>
+          <div class="bars">${bars}</div>
+          <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--muted);">
+            <span>00:${String(state.audioSeconds).padStart(2, '0')}</span>
+            <span>${unlocked ? 'Acesso liberado' : 'Prévia até 00:15'}</span>
+          </div>
+          ${unlocked ? '' : `<button class="btn-secondary" style="max-width:none;" onclick="unlockAudio('${current.id}')">🔒 Destrancar áudio completo (${current.price} Créditos)</button>`}
+        </div>
+        <div class="section-title">Catálogo (${state.audios.length})</div>
+        ${state.audios.map(a => `
+          <div class="chat-row" onclick="unlockAudio('${a.id}')">
+            <div class="author-wrap">
+              <img class="avatar" src="${a.avatar}" alt="${a.creator}" />
+              <div>
+                <div style="font-weight:700;font-size:14px;">${a.title}</div>
+                <div class="author-sub">${a.creator} • ${a.category} • ${a.duration}</div>
+              </div>
+            </div>
+            <div style="text-align:right;">
+              <div style="font-weight:800;color:var(--gold);font-size:13px;">${state.unlockedAudios.includes(a.id) ? 'Liberado' : a.price + ' créd.'}</div>
+              <div class="author-sub">${a.plays}</div>
+            </div>
+          </div>
+        `).join('')}
+      `;
+    }
+
+    function setAudioFilter(cat) { state.xaudioFilter = cat; render(); }
+    function toggleAudio(id) {
+      if (state.playingAudioId === id) {
+        state.playingAudioId = null;
+        clearInterval(audioTimer);
+        render();
+        return;
+      }
+      state.playingAudioId = id;
+      clearInterval(audioTimer);
+      const unlocked = state.unlockedAudios.includes(id);
+      audioTimer = setInterval(() => {
+        state.audioSeconds++;
+        if (!unlocked && state.audioSeconds >= 15) {
+          state.playingAudioId = null;
+          clearInterval(audioTimer);
+          state.audioSeconds = 0;
+          showToast('Prévia encerrada. Destranque o áudio com créditos.');
+        }
+        render();
+      }, 1000);
+      render();
+    }
+
+    function renderMensagens() {
+      return `
+        <div>
+          <div style="font-size:18px;font-weight:800;">Mensagens Privadas</div>
+          <div class="author-sub">Converse, receba prévias e envie gorjetas</div>
+        </div>
+        ${state.chats.map(ch => `
+          <div class="chat-row" onclick="openChat('${ch.creatorId}')">
+            <div class="author-wrap">
+              <img class="avatar" src="${ch.avatar}" alt="${ch.name}" />
+              <div>
+                <div style="font-weight:700;font-size:14px;">${ch.name}</div>
+                <div class="author-sub">🔒 ${ch.preview}</div>
+              </div>
+            </div>
+            <div style="text-align:right;">
+              <div class="author-sub">${ch.time}</div>
+              ${ch.unread ? `<span class="badge-count">${ch.unread}</span>` : ''}
+            </div>
+          </div>
+        `).join('')}
+      `;
+    }
+
+    function openChat(creatorId) {
+      const ch = state.chats.find(x => x.creatorId === creatorId);
+      if (!ch) return;
+      ch.unread = 0;
+      const unlocked = state.unlockedPPV.includes(creatorId);
+      openSheet(`
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <strong>${ch.name}</strong>
+          <button class="link-accent" onclick="closeModal()">Fechar</button>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          ${ch.messages.map(m => `<div class="card" style="padding:10px;">${m.text}</div>`).join('')}
+        </div>
+        <div class="card" style="border-color:rgba(255,200,55,0.4);">
+          <div style="font-weight:700;">${unlocked ? '✅ Pacote PPV Desbloqueado' : `🔒 Pacote Exclusivo (${ch.ppvPrice} Créditos)`}</div>
+          ${unlocked
+            ? '<div class="author-sub">12 fotos e 2 vídeos liberados para visualização.</div>'
+            : `<button class="btn-grad" style="max-width:none;" onclick="unlockPPV('${creatorId}', ${ch.ppvPrice})">Desbloquear com Créditos</button>`}
+        </div>
+        <div style="display:flex;gap:8px;">
+          <input id="chatInput" placeholder="Digite uma mensagem..." />
+          <button class="btn-grad" style="width:auto;padding:0 16px;" onclick="sendChatMsg('${creatorId}')">Enviar</button>
+        </div>
+        <button class="btn-secondary" style="max-width:none;" onclick="openTipModal('${creatorId}')">💎 Enviar Gorjeta</button>
+      `);
+    }
+
+    function unlockPPV(creatorId, price) {
+      if (!spendCredits(price, creatorId, 'PPV_CHAT', 'Pacote PPV no chat')) return;
+      state.unlockedPPV.push(creatorId);
+      saveState();
+      openChat(creatorId);
+      render();
+    }
+
+    function sendChatMsg(creatorId) {
+      const inp = document.getElementById('chatInput');
+      const txt = inp?.value?.trim();
+      if (!txt) return;
+      const ch = state.chats.find(x => x.creatorId === creatorId);
+      ch.messages.push({ from: 'user', text: txt });
+      ch.preview = txt;
+      saveState();
+      openChat(creatorId);
+    }
+
+    function renderCarteira() {
+      const u = state.currentUser;
+      const subsHtml = state.subscriptions.map(id => {
+        const c = state.creators.find(x => x.id === id);
+        if (!c) return '';
+        return `
+          <div class="chat-row">
+            <div class="author-wrap">
+              <img class="avatar" src="${c.avatar}" alt="${c.name}" />
+              <div>
+                <div style="font-weight:700;">${c.name}</div>
+                <div class="author-sub">Renova em 18/Jan/2027 • R$ ${c.priceMonth.toFixed(2).replace('.', ',')}/mês</div>
+              </div>
+            </div>
+            <span class="status-pill ok">Ativa</span>
+          </div>
+        `;
+      }).join('');
+
+      return `
+        <div class="post-header">
+          <div class="author-wrap">
+            <img class="avatar" src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=300&q=80" alt="${u.name}" />
+            <div>
+              <div style="font-size:17px;font-weight:800;">${u.name}</div>
+              <div class="author-sub">${u.handle} • ID ${u.id}</div>
+            </div>
+          </div>
+          <div style="display:flex;gap:6px;">
+            ${u.isAdmin ? '<button class="pill-tab active" onclick="setTab('admin')">Painel</button>' : ''}
+            <button class="pill-tab" onclick="openAuthOrAccount()">Conta</button>
+          </div>
+        </div>
+
+        <div class="wallet-hero">
+          <div class="section-title">Saldo Disponível</div>
+          <div class="balance-big">R$ ${u.credits.toFixed(2).replace('.', ',')}</div>
+          <div style="color:var(--gold);font-weight:700;">(${Math.floor(u.credits)} Créditos)</div>
+          <button class="btn-grad" style="max-width:none;" onclick="openTopupModal(50)">⚡ Adicionar Créditos (Pix Instantâneo)</button>
+        </div>
+
+        <div class="section-title">Recarga Rápida (Pix)</div>
+        <div class="grid-3">
+          <button class="pack-btn" onclick="openTopupModal(20)"><strong>R$ 20</strong><div class="author-sub">20 créd.</div></button>
+          <button class="pack-btn" onclick="openTopupModal(50)"><strong>R$ 50</strong><div class="author-sub">50 créd.</div></button>
+          <button class="pack-btn popular" onclick="openTopupModal(100)"><div style="font-size:9px;color:var(--gold);font-weight:800;">POPULAR</div><strong>R$ 100</strong><div class="author-sub">+15 Bônus</div></button>
+        </div>
+
+        <div class="section-title">Minhas Assinaturas Ativas (${state.subscriptions.length})</div>
+        ${subsHtml || '<div class="author-sub">Nenhuma assinatura ativa.</div>'}
+
+        <div class="section-head">
+          <span class="section-title">Resgate de Criador (Saldo: R$ ${u.creatorBalance.toFixed(2).replace('.', ',')})</span>
+          <button class="link-accent" onclick="openWithdrawModal()">Solicitar resgate</button>
+        </div>
+
+        <div class="section-title">Histórico de Gastos</div>
+        ${state.history.map(h => `
+          <div class="chat-row">
+            <div>
+              <div style="font-weight:700;font-size:13px;">${h.label}</div>
+              <div class="author-sub">${h.sub}</div>
+            </div>
+            <div style="text-align:right;">
+              <div style="font-weight:800;color:${h.positive ? '#4ade80' : '#f87171'};">${h.amount}</div>
+              <div class="author-sub">${h.valueText}</div>
+            </div>
+          </div>
+        `).join('')}
+      `;
+    }
+
+    function openTopupModal(defaultAmount = 50) {
+      openSheet(`
+        <strong>Recarga via Pix (Validação Admin)</strong>
+        <div class="author-sub">Copie a chave Pix abaixo, faça a transferência e anexe o comprovante.</div>
+        <div class="card" style="padding:10px;">
+          <div class="author-sub">Chave Pix</div>
+          <strong style="word-break:break-all;">${state.pixKeyAdmin}</strong>
+        </div>
+        <input id="topupAmount" type="number" value="${defaultAmount}" min="10" placeholder="Valor em créditos" />
+        <input id="topupProof" type="file" accept="image/*,.pdf" />
+        <button class="btn-grad" style="max-width:none;" onclick="submitTopup()">Validar pedido</button>
+      `);
+    }
+
+    function submitTopup() {
+      const amount = Number(document.getElementById('topupAmount').value || 0);
+      const file = document.getElementById('topupProof').files[0];
+      if (amount < 10) return showToast('Valor mínimo de 10 créditos.');
+      const bonus = amount >= 100 ? 15 : 0;
+      state.topupRequests.unshift({
+        id: 'REC-' + Date.now().toString().slice(-4),
+        user: state.currentUser.email,
+        amount,
+        bonus,
+        proofName: file ? file.name : 'comprovante_pix.png',
+        status: 'Pendente'
+      });
+      saveState();
+      closeModal();
+      showToast('Pedido enviado para validação.');
+    }
+
+    function openWithdrawModal() {
+      openSheet(`
+        <strong>Solicitar Resgate</strong>
+        <div class="author-sub">Saldo disponível para criador: R$ ${state.currentUser.creatorBalance.toFixed(2).replace('.', ',')}</div>
+        <input id="wdPix" placeholder="Sua chave Pix para recebimento" />
+        <input id="wdAmount" type="number" placeholder="Valor do resgate (R$)" />
+        <button class="btn-grad" style="max-width:none;" onclick="submitWithdraw()">Enviar solicitação</button>
+      `);
+    }
+
+    function submitWithdraw() {
+      const pix = document.getElementById('wdPix').value.trim();
+      const amount = Number(document.getElementById('wdAmount').value || 0);
+      if (!pix || amount <= 0 || amount > state.currentUser.creatorBalance) {
+        return showToast('Informe chave Pix e valor válido.');
+      }
+      state.currentUser.creatorBalance = Number((state.currentUser.creatorBalance - amount).toFixed(2));
+      state.withdrawRequests.unshift({
+        id: 'SAQ-' + Date.now().toString().slice(-4),
+        user: state.currentUser.email,
+        pix,
+        amount,
+        status: 'Pendente',
+        proofName: ''
+      });
+      saveState();
+      closeModal();
+      render();
+      showToast('Resgate solicitado.');
+    }
+
+    function openTipModal(creatorId) {
+      openSheet(`
+        <strong>Enviar Gorjeta</strong>
+        <div class="grid-3">
+          ${[10, 25, 50].map(v => `<button class="pack-btn" onclick="sendTip('${creatorId}', ${v})"><strong>${v}</strong><div class="author-sub">créditos</div></button>`).join('')}
+        </div>
+      `);
+    }
+
+    function openCreatorSheet(id) {
+      const c = state.creators.find(x => x.id === id);
+      if (!c) return;
+      openSheet(`
+        <div class="author-wrap">
+          <img class="avatar" src="${c.avatar}" alt="${c.name}" />
+          <div><strong>${c.name}</strong><div class="author-sub">${c.city}</div></div>
+        </div>
+        <div style="font-size:13px;">${c.bio}</div>
+        <button class="btn-grad" style="max-width:none;" onclick="subscribeCreator('${c.id}');closeModal();">Assinar por R$ ${c.priceMonth.toFixed(2).replace('.', ',')}/mês</button>
+        <button class="btn-secondary" style="max-width:none;" onclick="closeModal();openChat('${c.id}');">Abrir Chat Privado</button>
+      `);
+    }
+
+    function openAuthOrAccount() {
+      const u = state.currentUser;
+      openSheet(`
+        <strong>Conta / Cadastro 18+</strong>
+        <input id="authName" value="${u.name}" placeholder="Nome completo" />
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <input id="authAge" type="number" value="${u.age}" placeholder="Idade (18+)" />
+          <input id="authCpf" value="${u.cpf}" placeholder="CPF" />
+        </div>
+        <input id="authEmail" type="email" value="${u.email}" placeholder="E-mail" />
+        <input id="authPass" type="password" placeholder="Senha" />
+        <label style="display:flex;gap:8px;align-items:center;font-size:12px;color:var(--muted);">
+          <input id="authTerms" type="checkbox" checked style="width:auto;" />
+          Declaro ter 18+ anos e assumo total responsabilidade pelos termos de uso.
+        </label>
+        <button class="btn-grad" style="max-width:none;" onclick="saveAccount()">Entrar / Salvar Conta</button>
+      `);
+    }
+
+    function saveAccount() {
+      const name = document.getElementById('authName').value.trim();
+      const age = Number(document.getElementById('authAge').value || 0);
+      const cpf = document.getElementById('authCpf').value.trim();
+      const email = document.getElementById('authEmail').value.trim().toLowerCase();
+      const pass = document.getElementById('authPass').value;
+      const terms = document.getElementById('authTerms').checked;
+      if (!name || age < 18 || !cpf || !email || !terms) {
+        return showToast('Cadastro permitido apenas para 18+ com termos aceitos.');
+      }
+      const isAdminAuth = email === 'suppmidja@gmail.com' && pass === '@Refinnhoj01';
+      state.currentUser.name = name;
+      state.currentUser.age = age;
+      state.currentUser.cpf = cpf;
+      state.currentUser.email = email;
+      if (isAdminAuth) state.currentUser.isAdmin = true;
+      saveState();
+      closeModal();
+      render();
+      showToast('Conta atualizada.');
+    }
+
+    function renderAdmin() {
+      return `
+        <div class="section-head">
+          <strong style="font-size:18px;">Administração</strong>
+          <button class="link-accent" onclick="setTab('carteira')">Voltar</button>
+        </div>
+        <div class="card">
+          <strong>Chave Pix da Plataforma</strong>
+          <input id="adminPixInput" value="${state.pixKeyAdmin}" />
+          <button class="btn-secondary" style="max-width:none;" onclick="saveAdminPix()">Salvar Pix</button>
+        </div>
+        <div class="section-title">Recargas Pendentes (${state.topupRequests.length})</div>
+        ${state.topupRequests.map(r => `
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;">
+              <strong>${r.id} • ${r.amount} créd. (+${r.bonus})</strong>
+              <span class="status-pill ${r.status === 'Validado' ? 'ok' : 'warn'}">${r.status}</span>
+            </div>
+            <div class="author-sub">${r.user} • ${r.proofName}</div>
+            ${r.status === 'Pendente' ? `<button class="btn-grad" style="max-width:none;" onclick="approveTopup('${r.id}')">Validar e adicionar saldo</button>` : ''}
+          </div>
+        `).join('') || '<div class="author-sub">Nenhuma recarga.</div>'}
+        <div class="section-title">Resgates (${state.withdrawRequests.length})</div>
+        ${state.withdrawRequests.map(w => `
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;">
+              <strong>${w.id} • R$ ${w.amount.toFixed(2).replace('.', ',')}</strong>
+              <span class="status-pill ${w.status === 'Pago' ? 'ok' : 'warn'}">${w.status}</span>
+            </div>
+            <div class="author-sub">Pix: ${w.pix}</div>
+            ${w.status === 'Pendente' ? `
+              <input id="proof_${w.id}" type="file" accept="image/*,.pdf" />
+              <button class="btn-grad" style="max-width:none;" onclick="approveWithdraw('${w.id}')">Anexar comprovante e enviar</button>
+            ` : `<div class="author-sub">Comprovante: ${w.proofName}</div>`}
+          </div>
+        `).join('') || '<div class="author-sub">Nenhum resgate.</div>'}
+        <div class="section-title">Moderação de Conteúdos</div>
+        ${state.creators.map(c => `
+          <div class="chat-row">
+            <div><strong>${c.name}</strong><div class="author-sub">${c.approved ? 'Aprovado' : 'Oculto'}</div></div>
+            <div style="display:flex;gap:6px;">
+              <button class="pill-tab" onclick="toggleApprove('${c.id}')">${c.approved ? 'Ocultar' : 'Aprovar'}</button>
+              <button class="pill-tab" onclick="deleteCreator('${c.id}')">Excluir</button>
+            </div>
+          </div>
+        `).join('')}
+      `;
+    }
+
+    function saveAdminPix() {
+      state.pixKeyAdmin = document.getElementById('adminPixInput').value.trim();
+      saveState();
+      showToast('Chave Pix atualizada.');
+    }
+
+    function approveTopup(id) {
+      const r = state.topupRequests.find(x => x.id === id);
+      if (!r || r.status === 'Validado') return;
+      r.status = 'Validado';
+      const total = r.amount + r.bonus;
+      state.currentUser.credits = Number((state.currentUser.credits + total).toFixed(2));
+      state.history.unshift({ label: `Recarga Validada (${r.id})`, sub: 'Admin', amount: `+${total} Créditos`, valueText: `R$ ${r.amount.toFixed(2).replace('.', ',')}`, positive: true });
+      saveState();
+      render();
+      showToast(`Saldo adicionado: +${total} créditos.`);
+    }
+
+    function approveWithdraw(id) {
+      const w = state.withdrawRequests.find(x => x.id === id);
+      if (!w) return;
+      const f = document.getElementById('proof_' + id)?.files?.[0];
+      w.proofName = f ? f.name : 'comprovante_enviado.pdf';
+      w.status = 'Pago';
+      saveState();
+      render();
+      showToast('Comprovante enviado.');
+    }
+
+    function toggleApprove(id) {
+      const c = state.creators.find(x => x.id === id);
+      if (c) { c.approved = !c.approved; saveState(); render(); }
+    }
+
+    function deleteCreator(id) {
+      state.creators = state.creators.filter(x => x.id !== id);
+      saveState();
+      render();
+    }
+
+    function openSheet(html) {
+      document.getElementById('modalSheet').innerHTML = html;
+      document.getElementById('modalBackdrop').classList.add('open');
+    }
+    function closeModal() {
+      document.getElementById('modalBackdrop').classList.remove('open');
+    }
+
+    render();
+  </script>
+</body>
+</html>
